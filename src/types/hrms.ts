@@ -64,7 +64,9 @@ export interface Employee {
   passbookFileName?: string;
   wage?: number;
   pfNumber?: string;
+  pfSubmitted?: boolean;
   esicNumber?: string;
+  esicSubmitted?: boolean;
   esicRevalidationDate?: string;
   photoDataUrl?: string;
   photoFileName?: string;
@@ -246,6 +248,8 @@ export interface ProjectItem {
   name: string;
   client: string;
   leadId: string;
+  memberIds?: string[];
+  location?: string;
   status: 'Active' | 'On Hold' | 'Completed';
   dueDate: string;
   progress: number;
@@ -352,6 +356,9 @@ export interface NotificationItem {
 
 export interface DashboardWidgets {
   kpis: boolean;
+  projectStaffing?: boolean;
+  vehicleLocations?: boolean;
+  pfEsicCompliance?: boolean;
   departmentHeadcount: boolean;
   leaveTrends: boolean;
   genderDistribution: boolean;
@@ -388,6 +395,8 @@ export interface Vehicle {
   engineNumber: string;
   odometerKm: number;
   assignedToId: string | null;
+  currentLocation?: string;
+  locationUpdatedAt?: string;
   status: 'Active' | 'Maintenance' | 'Inactive';
   // PUC (Pollution Under Control)
   pucNumber: string;

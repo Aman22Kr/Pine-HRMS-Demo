@@ -240,6 +240,69 @@ export function computeVehicleStats(vehicles: Vehicle[], referenceDate = DEMO_TO
   };
 }
 
+export function getDaysDelta(dateStr: string, referenceDate = DEMO_TODAY): number | null {
+  if (!dateStr) return null;
+  const refMs = Date.parse(`${referenceDate}T00:00:00Z`);
+  const expMs = Date.parse(`${dateStr}T00:00:00Z`);
+  if (Number.isNaN(refMs) || Number.isNaN(expMs)) return null;
+  return Math.floor((expMs - refMs) / (1000 * 60 * 60 * 24));
+}
+
+export function isEsicEligible(emp: Employee): boolean {
+  if (emp.esicNumber && emp.esicNumber !== 'Not Applicable') return true;
+  const monthlyWage = emp.wage ?? Math.round((Number(emp.salary) || 0) / 12);
+  return monthlyWage > 0 && monthlyWage / WORKING_DAYS_PER_MONTH <= ESIC_DAILY_WAGE_LIMIT;
+}
+
+export interface PfEsicSummary {
+  totalActive: number;
+  pfSubmitted: number;
+  pfPending: number;
+  esicApplicable: number;
+  esicSubmitted: number;
+  esicPending: number;
+  totalPendingEmployees: number;
+}
+
+export function computePfEsicSummary(employees: Employee[]): PfEsicSummary {
+  const active = employees.filter((e) => e.status === 'Active');
+  let pfSubmitted = 0;
+  let pfPending = 0;
+  let esicApplicable = 0;
+  let esicSubmitted = 0;
+  let esicPending = 0;
+  let totalPendingEmployees = 0;
+
+  for (const emp of active) {
+    const pfDone = emp.pfSubmitted ?? Boolean(emp.pfNumber && emp.aadhaarOtpAccepted !== false);
+    if (pfDone) pfSubmitted++;
+    else pfPending++;
+
+    const eligible = isEsicEligible(emp);
+    let esicDone = true;
+    if (eligible) {
+      esicApplicable++;
+      esicDone = emp.esicSubmitted ?? false;
+      if (esicDone) esicSubmitted++;
+      else esicPending++;
+    }
+
+    if (!pfDone || (eligible && !esicDone)) {
+      totalPendingEmployees++;
+    }
+  }
+
+  return {
+    totalActive: active.length,
+    pfSubmitted,
+    pfPending,
+    esicApplicable,
+    esicSubmitted,
+    esicPending,
+    totalPendingEmployees,
+  };
+}
+
 export interface ParsedAttendanceImportResult {
   records: Omit<AttendanceRecord, 'id'>[];
   errors: { row: number; message: string }[];

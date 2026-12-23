@@ -127,10 +127,35 @@ function mergeWithInitial(saved: Partial<HRMSState> | null): HRMSState {
   if (!saved || typeof saved !== 'object' || !Array.isArray(saved.employees)) {
     return INITIAL_HRMS_STATE;
   }
+  const initialVehicleMap = new Map(INITIAL_HRMS_STATE.vehicles.map((v) => [v.id, v]));
+  const mergedVehicles = Array.isArray(saved.vehicles)
+    ? saved.vehicles.map((v) => {
+        const seed = initialVehicleMap.get(v.id);
+        return {
+          ...v,
+          currentLocation: v.currentLocation || seed?.currentLocation,
+          locationUpdatedAt: v.locationUpdatedAt || seed?.locationUpdatedAt,
+        };
+      })
+    : INITIAL_HRMS_STATE.vehicles;
+
+  const initialProjectMap = new Map(INITIAL_HRMS_STATE.projects.map((p) => [p.id, p]));
+  const mergedProjects = Array.isArray(saved.projects)
+    ? saved.projects.map((p) => {
+        const seed = initialProjectMap.get(p.id);
+        return {
+          ...p,
+          memberIds: Array.isArray(p.memberIds) && p.memberIds.length > 0 ? p.memberIds : seed?.memberIds,
+          location: p.location || seed?.location,
+        };
+      })
+    : INITIAL_HRMS_STATE.projects;
+
   return {
     ...INITIAL_HRMS_STATE,
     ...saved,
-    vehicles: Array.isArray(saved.vehicles) ? saved.vehicles : INITIAL_HRMS_STATE.vehicles,
+    projects: mergedProjects,
+    vehicles: mergedVehicles,
     payrollBatches: Array.isArray(saved.payrollBatches) ? saved.payrollBatches : INITIAL_HRMS_STATE.payrollBatches,
     settings: { ...INITIAL_HRMS_STATE.settings, ...(saved.settings ?? {}) },
     dashboardWidgets: { ...INITIAL_HRMS_STATE.dashboardWidgets, ...(saved.dashboardWidgets ?? {}) },

@@ -41,6 +41,8 @@ function createEmptyVehicleForm(): VehicleFormData {
     engineNumber: '',
     odometerKm: 0,
     assignedToId: null,
+    currentLocation: '',
+    locationUpdatedAt: '',
     status: 'Active',
     pucNumber: '',
     pucIssueDate: DEMO_TODAY,
@@ -470,6 +472,11 @@ export function VehiclesPage() {
                       ) : (
                         <span className="text-xs text-slate-500 dark:text-slate-400">Pool / Unassigned</span>
                       )}
+                      {v.currentLocation && (
+                        <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-300 truncate max-w-[190px]" title={v.currentLocation}>
+                          📍 {v.currentLocation}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">{v.fuelType}</p>
@@ -715,6 +722,20 @@ export function VehiclesPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div>
+                <label htmlFor="veh-location" className={LABEL_CLS}>Current Location</label>
+                <input
+                  id="veh-location"
+                  type="text"
+                  value={form.currentLocation ?? ''}
+                  onChange={(e) => {
+                    setField('currentLocation', e.target.value);
+                    setField('locationUpdatedAt', 'Just now');
+                  }}
+                  placeholder="e.g. Pune Hinjewadi Plant · Gate 2"
+                  className={INPUT_CLS}
+                />
               </div>
               <div>
                 <label htmlFor="veh-status" className={LABEL_CLS}>Status</label>
