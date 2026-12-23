@@ -1,0 +1,6 @@
+{
+  "name": "Pine HRMS",
+  "description": "Human Resource Management System for employees, attendance, leave, payroll, recruitment, performance, projects, assets, and helpdesk tickets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
