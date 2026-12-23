@@ -22,7 +22,6 @@ import {
 } from '../utils/hrmsLogic';
 import { DEPARTMENTS } from '../data/seedData';
 import { Avatar, Modal, EmptyState } from '../components/ui';
-import { ComplianceFormatsCard } from '../components/ComplianceFormatsCard';
 import type { Gender, ShiftType } from '../types/hrms';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -585,24 +584,6 @@ export function EmployeesPage() {
           ))}
         </div>
       )}
-
-      {/* 6. Formats required (Excel and PDF) */}
-      {(() => {
-        const formatTarget =
-          state.employees.find((e) => selectedIds.includes(e.id)) ??
-          employees[0] ??
-          state.employees[0];
-        if (!formatTarget) return null;
-        return (
-          <ComplianceFormatsCard
-            employee={formatTarget}
-            companyName={state.settings.companyName}
-            onDownloaded={(msg) => notify(msg)}
-            subtitle={`Sample employee: ${formatTarget.name} (${formatTarget.badgeId}) — select month to download demo Excel or PDF`}
-            monthInputId="dir-compliance-month"
-          />
-        );
-      })()}
 
       {/* Create Employee Modal — Employee Profile, ID Creation and Social Security */}
       <Modal
